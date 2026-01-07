@@ -1,0 +1,21 @@
+# Core ML + Data Handling
+pandas
+numpy
+scikit-learn
+joblib
+
+# Raspberry Pi sensor libraries
+adafruit-circuitpython-dht
+gpiozero
+spidev
+
+# Transformers + safetensors (disabled on Pi if not needed)
+transformers==4.37.0
+safetensors
+
+# CPU PyTorch for Raspberry Pi 5
+torch --index-url https://download.pytorch.org/whl/cpu
+
+# Utility libs
+python-dotenv
+requests

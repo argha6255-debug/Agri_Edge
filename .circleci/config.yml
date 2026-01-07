@@ -1,0 +1,54 @@
+version: 2.1
+
+jobs:
+  retrain:
+    docker:
+      - image: cimg/python:3.10
+    steps:
+      - checkout
+      - run:
+          name: Install Dependencies
+          command: |
+            pip install --upgrade pip
+            pip install -r requirements.txt
+
+      - run:
+          name: Set Git Identity
+          command: |
+            git config --global user.email "circleci@smartfarming.ai"
+            git config --global user.name "CircleCI Auto Bot"
+
+      - run:
+          name: Sync Repo
+          command: |
+            git fetch --all
+            git reset --hard origin/main
+
+      - run:
+          name: Retrain Models
+          command: |
+            python3 -m mlops.retrain_all
+
+      - run:
+          name: Commit Model Updates
+          command: |
+            git add -A
+            git commit -m "Nightly Auto Retrain: $(date '+%Y-%m-%d %H:%M:%S')" || true
+
+      - run:
+          name: Push to GitHub
+          command: |
+            git push https://${GITHUB_TOKEN}@github.com/Harshavardhan200/Smart-Farming-AI-System.git || \
+            git push --force https://${GITHUB_TOKEN}@github.com/Harshavardhan200/Smart-Farming-AI-System.git
+
+workflows:
+  nightly_training:
+    triggers:
+      - schedule:
+          cron: "0 4 * * *"
+          filters:
+            branches:
+              only:
+                - main
+    jobs:
+      - retrain
